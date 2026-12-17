@@ -26,7 +26,9 @@ export interface RecallBotStatus {
  * Returns the bot_id.
  */
 export async function deployBot(meetingUrl: string, botName = 'Meridian Note-Taker'): Promise<string> {
-    const res = await fetch(`${RECALL_BASE}/bot`, {
+    if (!process.env.RECALL_API_KEY) throw new Error('Missing RECALL_API_KEY')
+    const res = await fetch(`${RECALL_BASE}/bot/`, {
+        signal: AbortSignal.timeout(20000),
         method: 'POST',
         headers: RECALL_HEADERS,
         body: JSON.stringify({
@@ -40,6 +42,7 @@ export async function deployBot(meetingUrl: string, botName = 'Meridian Note-Tak
         throw new Error(`Recall deployBot failed (${res.status}): ${err}`)
     }
     const data = await res.json()
+    if (!data.id) throw new Error('Recall returned no bot ID')
     return data.id as string
 }
 
@@ -47,7 +50,8 @@ export async function deployBot(meetingUrl: string, botName = 'Meridian Note-Tak
  * Get full bot status from Recall.
  */
 export async function getBotStatus(botId: string): Promise<RecallBotStatus> {
-    const res = await fetch(`${RECALL_BASE}/bot/${botId}`, {
+    const res = await fetch(`${RECALL_BASE}/bot/${encodeURIComponent(botId)}/`, {
+        cache: 'no-store', signal: AbortSignal.timeout(15000),
         headers: RECALL_HEADERS,
     })
     if (!res.ok) {
@@ -64,7 +68,7 @@ export async function getBotStatus(botId: string): Promise<RecallBotStatus> {
 export async function getVideoUrl(botId: string): Promise<string | null> {
     const bot = await getBotStatus(botId)
 
-    const isDone = bot.status_changes?.some((s) => s.code === 'recording_done')
+    const isDone = bot.status_changes?.some((s) => ['recording_done', 'done'].includes(s.code))
     if (!isDone) return null
 
     // Recordings are embedded in the bot object; media URLs live under media_shortcuts

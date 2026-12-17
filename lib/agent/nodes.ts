@@ -1,4 +1,5 @@
 import { randomUUID } from 'crypto'
+import { destinations, missingKeys, publishAction } from './integrations/actions'
 import { END } from '@langchain/langgraph'
 import { z } from 'zod'
 import { deployBot, getBotStatus, getVideoUrl } from '@/lib/recall'
@@ -306,7 +307,16 @@ export async function actionItemsNode(state: PipelineStateType): Promise<Pipelin
     )
 
     const title = meetingTitle(state)
+    const enabled = destinations.filter(target => {
+        if (!targets.includes(target)) return false
+        const missing = missingKeys(target)
+        if (missing.length) outputs.push(skipped(target, 'Missing ' + missing.join(', ')))
+        return !missing.length
+    })
     for (const item of items) {
+        outputs.push(...await Promise.all(enabled.map(target =>
+            attempt(target, item.text, () => publishAction(target, meetingId, title, item.owner, item.text))
+        )))
         const body = `Assigned to ${item.owner} during meeting "${title}" (${meetingId})`
 
         if (isGoogleConfigured()) {

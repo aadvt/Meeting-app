@@ -35,7 +35,7 @@ export const ExtractionSchema = z.object({
 export type Extraction = z.infer<typeof ExtractionSchema>
 
 export interface OutputLog {
-    target: 'supabase' | 'rag' | 'gmail' | 'calendar' | 'jira' | 'github' | 'slack'
+    target: 'supabase' | 'rag' | 'gmail' | 'calendar' | 'jira' | 'github' | 'slack' | import('./integrations/actions').Destination
     status: 'done' | 'skipped' | 'failed'
     detail: string
     link?: string

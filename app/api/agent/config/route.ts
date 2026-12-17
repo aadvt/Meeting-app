@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { destinations, missingKeys } from '@/lib/agent/integrations/actions'
 import { deferRecordingWait } from '@/lib/agent/nodes'
 import { isGoogleConfigured } from '@/lib/agent/integrations/google'
 import { isJiraConfigured } from '@/lib/agent/integrations/jira'
@@ -15,6 +16,7 @@ export async function GET() {
         recordingWait: deferRecordingWait() ? 'webhook' : 'poll',
         llm: process.env.LLM_PROVIDER === 'openai' ? 'openai' : 'gemini',
         integrations: {
+            ...Object.fromEntries(destinations.map(key => [key, !missingKeys(key).length])),
             gmail: isGoogleConfigured(),
             calendar: isGoogleConfigured(),
             slack: isSlackConfigured(),

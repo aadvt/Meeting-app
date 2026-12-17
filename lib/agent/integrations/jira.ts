@@ -21,18 +21,19 @@ export async function createJiraIssue(summary: string, description: string): Pro
 
     // v2 accepts a plain-text description (v3 requires Atlassian Document Format)
     const res = await fetch(`${base}/rest/api/2/issue`, {
-        method: 'POST',
+        method: 'POST', signal: AbortSignal.timeout(12000), redirect: 'error',
         headers: { Authorization: `Basic ${auth}`, 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({
             fields: {
                 project: { id: process.env.JIRA_PROJECT_ID },
                 issuetype: { id: process.env.JIRA_ISSUE_TYPE_ID },
-                summary: summary.slice(0, 254),
+                summary: summary.replace(/\s+/g, ' ').trim().slice(0, 254),
                 description,
             },
         }),
     })
     if (!res.ok) throw new Error(`Jira create issue failed (${res.status}): ${await res.text()}`)
     const data = await res.json()
+    if (!data.key) throw new Error('Jira returned no issue key')
     return `${base}/browse/${data.key}`
 }

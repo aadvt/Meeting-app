@@ -48,7 +48,7 @@ interface AgentRun {
 interface AgentConfig {
   recording: boolean
   recordingWait: 'webhook' | 'poll'
-  integrations: Record<'gmail' | 'calendar' | 'slack' | 'jira' | 'github' | 'codeCommits', boolean>
+  integrations: Record<'gmail' | 'calendar' | 'slack' | 'jira' | 'github' | 'codeCommits' | 'airtable' | 'excel' | 'hubspot', boolean>
 }
 
 const DEPARTMENTS: { id: Department; label: string }[] = [
@@ -63,6 +63,9 @@ const INTEGRATION_LABELS: Record<keyof AgentConfig['integrations'], string> = {
   slack: 'Slack',
   jira: 'Jira',
   github: 'GitHub',
+  airtable: 'Airtable',
+  excel: 'Excel',
+  hubspot: 'HubSpot',
   codeCommits: 'Code commits',
 }
 
@@ -270,6 +273,9 @@ const TARGET_LABELS: Record<string, string> = {
   calendar: 'Calendar',
   jira: 'Jira',
   github: 'GitHub',
+  airtable: 'Airtable',
+  excel: 'Excel',
+  hubspot: 'HubSpot',
   slack: 'Slack',
 }
 
@@ -513,18 +519,18 @@ export default function AgentConsole() {
           <p className="mt-0.5 text-sm text-white/60">Send a bot to a call or paste a transcript. Meridian takes notes, files the follow-ups and remembers it for next time.</p>
         </div>
         {config && (
-          <ul className="flex flex-wrap gap-1.5" aria-label="Connected integrations">
+          <ul className="flex flex-wrap gap-1.5" aria-label="Integration configuration">
             {(Object.keys(INTEGRATION_LABELS) as (keyof AgentConfig['integrations'])[]).map((key) => (
               <li
                 key={key}
-                title={config.integrations[key] ? 'Connected' : 'Not configured — add its keys to the environment'}
+                title={config.integrations[key] ? 'Configured (unverified)' : 'Missing credentials'}
                 className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs ${
                   config.integrations[key] ? 'bg-emerald-400/10 text-emerald-200' : 'bg-white/5 text-white/40'
                 }`}
               >
                 <span className={`h-1.5 w-1.5 rounded-full ${config.integrations[key] ? 'bg-emerald-300' : 'bg-white/25'}`} aria-hidden />
                 {INTEGRATION_LABELS[key]}
-                <span className="sr-only">{config.integrations[key] ? 'connected' : 'not configured'}</span>
+                <span className="sr-only">{config.integrations[key] ? 'configured' : 'not configured'}</span>
               </li>
             ))}
           </ul>
